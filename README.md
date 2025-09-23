@@ -1,66 +1,83 @@
-WorkSure
+# WorkSure
 
-WorkSure is a decentralized freelance escrow platform built on Stacks & Bitcoin, designed to make remote work payments secure, transparent, and fair.
+Smart contract escrow for freelance projects on Stacks blockchain.
 
-Clients lock project funds into a Clarity smart contract. Funds are released to freelancers in milestone-based payouts upon mutual approval, ensuring trust without centralized intermediaries.
+## Features
 
-This solves real-world problems freelancers and clients face today:
+- **Secure Escrow**: Funds locked in smart contract until milestones completed
+- **Milestone Payments**: Break projects into smaller, manageable payments  
+- **Mutual Approval**: Both parties must approve before fund release
+- **Auto-Release**: Funds release automatically after deadline if no disputes
+- **Dispute Protection**: Either party can flag disputes to prevent auto-release
 
-Late or missing payments
+## How It Works
 
-Lack of trust between unknown parties
+1. **Client creates project** with total amount and milestone count
+2. **Funds locked** in smart contract escrow  
+3. **Freelancer completes** milestones and submits for approval
+4. **Client approves** completed work
+5. **Funds released** automatically when both parties approve
+6. **Auto-release** after deadline if client doesn't respond
 
-Biased or slow dispute resolution
+## Usage
 
-No portable reputation across platforms
+### Create Project
+```clarity
+(contract-call? .escrow create-project 'SP123... u1000000 u3 u1000) 
+;; freelancer, amount (1 STX), 3 milestones, block 1000 deadline
+```
 
-WorkSure provides a blockchain-native solution: escrow, reputation, and dispute resolution all on-chain.
+### Set Milestone Amount
+```clarity
+(contract-call? .escrow set-milestone u1 u1 u300000)
+;; project 1, milestone 1, 0.3 STX
+```
 
-🎯 Core Features
-1. Smart Contract Escrow
+### Start Project
+```clarity
+(contract-call? .escrow start-project u1)
+```
 
-Full project funds locked upfront.
+### Submit Work (Freelancer)
+```clarity
+(contract-call? .escrow submit-milestone u1 u1)
+```
 
-Auto-release to freelancer when milestones are approved.
+### Approve Work (Client) 
+```clarity
+(contract-call? .escrow approve-milestone u1 u1)
+```
 
-Supports BTC, STX, and stablecoins to avoid volatility.
+### Check Project Status
+```clarity
+(contract-call? .escrow get-project u1)
+(contract-call? .escrow get-milestone u1 u1)
+```
 
-2. Milestone Checkpoints
+## Project States
 
-Projects split into deliverables.
+- `1` - Funded (escrow loaded, awaiting start)
+- `2` - In Progress (active development)  
+- `3` - Completed (all milestones finished)
+- `4` - Disputed (conflict resolution needed)
 
-Each milestone tied to partial payment.
+## Development
 
-Built-in deadline timers → if client delays approval, auto-release triggers unless dispute filed.
+```bash
+git clone https://github.com/your-org/worksure
+cd worksure
+clarinet test
+clarinet deploy --devnet
+```
 
-3. Mutual Approval + Auto-Fallback
+## Real World Benefits
 
-Both freelancer & client must approve before release.
+- **Eliminates payment disputes** between freelancers and clients
+- **Reduces risk** for both parties through escrow protection
+- **Automates payments** reducing manual overhead
+- **Creates trust** through transparent, immutable contracts
+- **Enables global freelancing** without traditional payment barriers
 
-If no consensus, contract escalates to Dispute DAO.
+## License
 
-Optional trusted verifier role for faster resolution.
-
-4. Dispute Resolution DAO
-
-Neutral DAO arbitrators step in when disputes arise.
-
-Arbitrators stake tokens to prevent bias.
-
-Final ruling binds smart contract outcome.
-
-5. Performance NFTs (Reputation Layer)
-
-Freelancers earn NFTs as proof of successful deliveries.
-
-Clients earn NFTs for verified payments.
-
-Reputation becomes portable across platforms.
-
-6. Repeat Contract Bonus
-
-Clients & freelancers who collaborate repeatedly earn discounts.
-
-Contract history is transparent on-chain.
-
-Encourages long-term partnerships.
+MIT
